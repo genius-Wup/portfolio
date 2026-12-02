@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding 360 cheaters among 4,160 players — Wu Peiye</title>
+<meta name="description" content="Case study: a single-file pipeline that detects cheating accounts in the Jade Arena dataset, with the feature design, validation protocol and precision-recall trade-off documented.">
+<meta name="author" content="Wu Peiye">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Finding 360 cheaters among 4,160 players">
+<meta property="og:description" content="Feature design, a 4% positive rate, and the threshold decision that mattered more than the model.">
+<meta property="og:url" content="https://genius-wup.github.io/portfolioprojects/jade-arena-cheater-detection.html">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    document.documentElement.classList.add('js');
+    try {
+      var saved = localStorage.getItem('theme');
+      var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Wu Peiye <small>Data Science</small></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#approach" class="nav-hide">Approach</a>
+      <a href="../index.html#reflection" class="nav-hide">Reflection</a>
+      <a href="../index.html#contact">Contact</a>
+      <button class="theme-toggle" type="button" aria-label="Switch colour theme" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <header class="case-header">
+      <div class="wrap">
+        <a class="backlink" href="../index.html#work">← All work</a>
+        <h1>Finding 360 cheaters among 4,160 players</h1>
+        <p class="standfirst">
+          A course project on behavioural fraud detection: eight relational tables, a 4% positive
+          rate at scoring time, and a decision rule that had to be defensible to a human review
+          board — not just to an F1 score.
+        </p>
+        <dl class="facts">
+          <div><dt>Context</dt><dd>CISC7204 semester project</dd></div>
+          <div><dt>My part</dt><dd>Feature design, modelling, evaluation, write-up</dd></div>
+          <div><dt>Stack</dt><dd>Python, pandas, NumPy, scikit-learn</dd></div>
+          <div><dt>Deliverable</dt><dd>One runnable file + evidence memo</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="prose">
+
+      <h2>The brief</h2>
+      <p>
+        Jade Arena is a fictional 5v5 shooter. The dataset describes 4,160 reviewed accounts —
+        360 of them banned — through match records, per-match statistics, login sessions and player
+        reports. The task is to predict, from behaviour alone, whether an account violated the
+        rules, and to submit a single Python file that the platform runs against a larger hidden
+        set.
+      </p>
+      <p>
+        "Simple CPU model" is part of the brief, and so is the runtime budget. That rules out the
+        comfortable answer of throwing a gradient-boosted kitchen sink at the problem: the file has
+        to load every table, build features, cross-validate and predict, offline, on two threads.
+      </p>
+
+      <div class="table-wrap">
+        <table class="data">
+          <caption>What the eight tables contain.</caption>
+          <thead>
+            <tr><th>Table</th><th>Grain</th><th class="num">Rows</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>players</td><td>account</td><td class="num">4,160</td></tr>
+            <tr><td>matches</td><td>match</td><td class="num">90,018</td></tr>
+            <tr><td>match_stats_part1 / part2</td><td>player × match</td><td class="num">208,000</td></tr>
+            <tr><td>logins</td><td>session</td><td class="num">83,004</td></tr>
+            <tr><td>reports</td><td>report</td><td class="num">1,303</td></tr>
+            <tr><td>banned_players</td><td>banned account</td><td class="num">360</td></tr>
+            <tr><td>labels</td><td>account</td><td class="num">4,160</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>The first surprise: the obvious features are useless</h2>
+      <p>
+        Season averages are what a human analyst would compute first — accuracy, headshot ratio,
+        median reaction time, prefire rate, top speed. I built them, looked at the class medians,
+        saw small differences, and assumed the model would separate the classes.
+      </p>
+      <p>
+        It did not. Each aggregate scored between <strong>0.48 and 0.61 AUC</strong> on its own.
+        The strongest single signal was not a level at all: it was the <em>variance</em> of a
+        player's match accuracy across the season. The information was in how behaviour changed
+        over time, not in how high it sat.
+      </p>
+
+      <figure class="figure" style="margin:28px 0">
+        <img src="../assets/img/fig-signal-light.png"
+             data-light="../assets/img/fig-signal-light.png"
+             data-dark="../assets/img/fig-signal-dark.png"
+             width="1200" height="430" loading="lazy" decoding="async"
+             alt="Dot plot of single-feature ROC AUC for seven hand-built aggregates; all lie between 0.479 and 0.606, with a dashed line marking 0.50 chance.">
+        <figcaption>
+          Single-feature ROC AUC for the aggregates I built first, computed on all 4,160 labelled
+          accounts. The best of them, within-season accuracy standard deviation, reaches 0.606.
+          Reproduce with <code>portfolio/tools/make_figures.py</code>.
+        </figcaption>
+      </figure>
+
+      <div class="pull">
+        <p>
+          A feature that separates the classes in a plot can still be worthless to a model. The
+          only honest test is a held-out score, not a visual impression.
+        </p>
+      </div>
+
+      <h2>What replaced them: 736 features, built around time</h2>
+      <p>
+        Instead of one row per player, I described each player as a <em>sequence</em>. Every match
+        metric was aggregated with distribution statistics (mean, standard deviation, min, max,
+        deciles) and then contrasted against the rest of the season: for each metric, the best
+        contiguous block of 8 or 16 matches was compared with the remaining matches in that
+        player's own standard-deviation units. That "block contrast" feature asks a behavioural
+        question a season average cannot: <em>did this player change?</em>
+      </p>
+      <p>
+        The same logic went into the login table — session gaps, bursts, regional switches — and
+        into the relational tables: team-relative performance, opponent strength, report
+        concentration. The result is <strong>736 candidate features</strong>, reduced to the top
+        60 by a ranking fitted on development labels only, so that selection happens inside the
+        cross-validation loop rather than before it.
+      </p>
+
+      <h3>Model</h3>
+      <p>
+        A blend of histogram gradient boosting and a random forest, trained with 5-fold stratified
+        cross-validation on the 2,180 development accounts. The blend is deliberately boring: with
+        a few hundred correlated features and a few hundred positives, variance reduction matters
+        more than capacity. Every number below is out-of-fold or held out.
+      </p>
+
+      <h2>Results</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>Precision, recall and F1 at two candidate thresholds. Test figures are from platform evaluation runs.</caption>
+          <thead>
+            <tr><th>Setting</th><th class="num">Threshold</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Development, out-of-fold</td><td class="num">0.644</td><td class="num">91.39</td><td class="num">49.29</td><td class="num">64.04</td></tr>
+            <tr><td>Development, out-of-fold</td><td class="num">0.154</td><td class="num">57.73</td><td class="num">94.64</td><td class="num">71.72</td></tr>
+            <tr><td>Validation</td><td class="num">0.644</td><td class="num">89.80</td><td class="num">55.00</td><td class="num">68.22</td></tr>
+            <tr><td>Validation</td><td class="num">0.154</td><td class="num">30.28</td><td class="num">95.00</td><td class="num">45.92</td></tr>
+            <tr class="highlight"><td>Hidden test, platform run</td><td class="num">0.644</td><td class="num">≈91.3</td><td class="num">≈45.8</td><td class="num">61.04</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The development-optimal threshold (F1 71.72) collapsed to F1 45.92 on validation. It had
+        learned the development mix of positives, not the behaviour of cheaters. The threshold
+        chosen for precision held up: validation precision 89.80 and platform precision around
+        91.3 across three submissions, with identical results within noise (61.04 / 61.02 / 61.04).
+      </p>
+      <p>
+        Validation AUC reached <strong>0.9775</strong>, against 0.766 for logistic regression and
+        0.878 for a random forest on the aggregate features. The gain came from representation,
+        not from model size.
+      </p>
+
+      <h2>The decision that mattered</h2>
+      <p>
+        At scoring time only about 4% of accounts are positive. Under that prevalence, a
+        threshold that looks good on F1 achieves it by flagging a large absolute number of clean
+        accounts — and every flagged account is a person asked to defend themselves. I shipped the
+        high-precision operating point and documented the recall it costs.
+      </p>
+      <p>
+        That is a judgement, not a fact, and the memo says so: a review team with capacity to
+        investigate more cases could rationally move down the curve. Making the trade-off
+        <em>legible</em> was the deliverable.
+      </p>
+
+      <h2>What I found and refused to use</h2>
+      <p>
+        Matches are constructed from fixed opponent pairs: each player meets the same rival across
+        all 50 matches. I measured the label correlation inside those pairs —
+        <strong>P(rival positive | player positive) = 0.536</strong> against a base rate of 0.087.
+        That is a strong leakage channel, and it would have lifted the score.
+      </p>
+      <p>
+        The brief forbids transferring labels between accounts through relationships, so it is used
+        in no feature, no rule and no output. It survives only as <code>rival_leak_check()</code>,
+        which prints the measurement on every run so the decision is auditable rather than
+        invisible.
+      </p>
+
+      <h2>Limits</h2>
+      <ul>
+        <li>One synthetic dataset. The 0.978 validation AUC measures fit to this generator, not to a live game.</li>
+        <li>The 736 features were hand-designed; a learned sequence model might find structure I missed.</li>
+        <li>Probabilities are uncalibrated — they rank well, but a score of 0.9 is not a 90% chance.</li>
+        <li>Test F1 of 61 is a ceiling of this representation, not a tuning failure; three thresholds moved it by 0.02.</li>
+      </ul>
+
+      <h2>What I would do next</h2>
+      <p>
+        Turn the single file into a small package with a test suite and continuous integration,
+        so the feature code can be refactored without re-reading the whole script. Add a calibration
+        step and a cost-sensitive threshold search that takes an explicit review budget as input.
+        Publish a reduced, synthetic sample so a reader can run the pipeline without the course
+        data.
+      </p>
+
+      <h2>Reproduce it</h2>
+      <pre><code>git clone https://github.com/genius-Wup/jade-arena-cheater-detection
+cd jade-arena-cheater-detection
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1        # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+
+# put the course Datasets/ folder next to the script, then:
+python project_02_template.py --check-data
+python project_02_template.py</code></pre>
+      <p>
+        The course data is not redistributed in the repository. A full run prints the evidence
+        checks quoted in this page and in the memo.
+      </p>
+
+      </div>
+
+      <nav class="case-nav" aria-label="Case study navigation">
+        <a href="../index.html#work">← Back to the portfolio</a>
+        <a href="https://github.com/genius-Wup/jade-arena-cheater-detection">Source code →</a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Wu Peiye · University of Macau</span>
+    <span>Hand-written HTML and CSS. No trackers, no cookie banner.</span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

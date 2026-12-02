@@ -1,0 +1,33 @@
+{
+  "dataset": {
+    "players": 4160,
+    "positives": 360,
+    "prevalence": 0.0865,
+    "matches": 90018,
+    "match_rows": 208000,
+    "logins": 83004,
+    "reports": 1303
+  },
+  "feature_auc": {
+    "Season accuracy std": 0.606,
+    "Prefire-rate std": 0.5692,
+    "Prefire rate (mean)": 0.5685,
+    "Season accuracy": 0.4999,
+    "Reaction time (median)": 0.4979,
+    "Reaction time std": 0.497,
+    "Max speed (mean)": 0.4793
+  },
+  "reported": {
+    "logreg_auc": 0.766,
+    "rf_auc": 0.878,
+    "final_auc": 0.9775,
+    "final_f1_val": 68.22,
+    "precision_test": 91.3,
+    "recall_test": 45.8,
+    "f1_test": 61.04
+  },
+  "within_player_accuracy_sd": {
+    "median": 0.0365,
+    "p90": 0.0535
+  }
+}

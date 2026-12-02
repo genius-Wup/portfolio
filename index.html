@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wu Peiye — Data Science Portfolio</title>
+<meta name="description" content="Data science portfolio of Wu Peiye, University of Macau: cheater detection on behavioural game data, built end to end and documented with evidence.">
+<meta name="author" content="Wu Peiye">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wu Peiye — Data Science Portfolio">
+<meta property="og:description" content="One end-to-end data science project: cheating detection on 4,160 player accounts, with the evidence behind every design choice.">
+<meta property="og:url" content="https://genius-wup.github.io/portfolio">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    document.documentElement.classList.add('js');
+    try {
+      var saved = localStorage.getItem('theme');
+      var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
+    } catch (e) { /* no storage: keep light */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">Wu Peiye <small>Data Science</small></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#approach" class="nav-hide">Approach</a>
+      <a href="#reflection" class="nav-hide">Reflection</a>
+      <a href="#contact">Contact</a>
+      <button class="theme-toggle" type="button" aria-label="Switch colour theme" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <p class="eyebrow">CISC7204 · Portfolio · University of Macau</p>
+      <h1 id="hero-title">Models that <em>know their limits</em>.</h1>
+      <p class="lead">
+        I'm Wu Peiye. I work on behavioural data — the kind where the interesting signal is
+        buried under a class imbalance and an aggregate feature that looks convincing but
+        predicts nothing. My portfolio is one semester project, examined end to end.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="projects/jade-arena-cheater-detection.html">
+          Read the case study
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/genius-Wup/jade-arena-cheater-detection">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+          Source code
+        </a>
+      </div>
+
+      <dl class="spec">
+        <div><dt>Semester project</dt><dd>Cheater detection, Project 02</dd></div>
+        <div><dt>Validation AUC</dt><dd>0.9775</dd></div>
+        <div><dt>Reported precision</dt><dd>91.3%</dd></div>
+        <div><dt>Constraint</dt><dd>One file, CPU only</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ================= WORK ================= -->
+  <section id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">01 — Selected work</p>
+        <div>
+          <h2 class="section-title" id="work-title">One project, taken all the way down.</h2>
+          <p class="section-lede">
+            The brief was to predict which players in a fictional 5v5 shooter had broken the rules,
+            from match logs alone. The hard part was not fitting a model — it was deciding which
+            number to optimise, and knowing when to stop.
+          </p>
+        </div>
+      </div>
+
+      <article class="featured reveal">
+        <div>
+          <p class="kicker">Semester project · CISC7204</p>
+          <h3><a href="projects/jade-arena-cheater-detection.html">Finding 360 cheaters among 4,160 players</a></h3>
+          <p>
+            A single Python file reads eight relational tables, builds 736 player-level features
+            from season histories and login sessions, and blends two tree ensembles. The deployed
+            threshold was chosen for precision, not for the best F1 — because a false accusation
+            costs a real player their account.
+          </p>
+          <div class="metric-row">
+            <div class="metric"><b>91.3%</b><span>Precision, test</span></div>
+            <div class="metric"><b>0.978</b><span>Validation AUC</span></div>
+            <div class="metric"><b>736</b><span>Features</span></div>
+            <div class="metric"><b>8.65%</b><span>Base rate</span></div>
+          </div>
+          <ul class="tags">
+            <li>Python</li>
+            <li>pandas</li>
+            <li>scikit-learn</li>
+            <li>feature engineering</li>
+            <li>class imbalance</li>
+            <li>reproducibility</li>
+          </ul>
+        </div>
+        <figure class="figure">
+          <img src="assets/img/fig-model-light.png"
+               data-light="assets/img/fig-model-light.png"
+               data-dark="assets/img/fig-model-dark.png"
+               width="1200" height="430" loading="lazy" decoding="async"
+               alt="Dot plot of validation ROC AUC: logistic regression on 30 aggregate features scores 0.766, random forest 0.878, and the final 736-feature blend 0.978.">
+          <figcaption>
+            Validation ROC AUC on the same split. Aggregates plateau around 0.88; the
+            gain comes from relational and temporal features, not from a bigger model.
+          </figcaption>
+        </figure>
+      </article>
+
+      <div class="cards">
+        <a class="card reveal" href="projects/jade-arena-cheater-detection.html">
+          <p class="kicker">Case study</p>
+          <h3>How the pipeline was built, and what it refused to do</h3>
+          <p>Constraints, feature design, the precision–recall trade-off, and the label leak I found and deliberately did not use.</p>
+          <span class="card-link">Read the walkthrough →</span>
+        </a>
+        <a class="card reveal" href="https://github.com/genius-Wup/jade-arena-cheater-detection">
+          <p class="kicker">Repository</p>
+          <h3>Code, evidence memo and figures</h3>
+          <p>One runnable file, a written record of the decisions, and the analysis that produced every number on this site.</p>
+          <span class="card-link">Open on GitHub →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APPROACH ================= -->
+  <section id="approach" aria-labelledby="approach-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">02 — Approach</p>
+        <div>
+          <h2 class="section-title" id="approach-title">Three habits the project forced on me.</h2>
+          <p class="section-lede">
+            Each one is a reaction to something that went wrong before it became a rule.
+          </p>
+        </div>
+      </div>
+
+      <div class="principles">
+        <div class="principle reveal">
+          <span class="num">01</span>
+          <h3>Measure the signal before building the model.</h3>
+          <div>
+            <p>
+              My first features were season averages. Every one of them scored between 0.48 and
+              0.61 AUC on its own — barely distinguishable from a coin toss, even though the
+              group medians looked different.
+            </p>
+            <p>
+              That result is now the first thing I check on any new dataset: what does one feature
+              alone achieve? It tells you whether the problem is the model or the representation.
+            </p>
+          </div>
+        </div>
+
+        <div class="principle reveal">
+          <span class="num">02</span>
+          <h3>Pick the metric that matches the cost of being wrong.</h3>
+          <div>
+            <p>
+              At a 4% positive rate, the threshold that maximises F1 flagged thousands of clean
+              accounts. I shipped one that holds 91% precision at 46% recall, and wrote down the
+              trade-off so a reader can disagree with it on the evidence.
+            </p>
+            <p>
+              Precision and recall are not symmetric when one error is an accusation.
+            </p>
+          </div>
+        </div>
+
+        <div class="principle reveal">
+          <span class="num">03</span>
+          <h3>Leave a trail someone else can walk.</h3>
+          <div>
+            <p>
+              The submission is one file, single-threaded, seeded and offline; every claim in the
+              memo is printed by a named check when the program runs.
+            </p>
+            <p>
+              I also record the ideas I rejected — including a label leak that would have raised
+              the score, which is exactly why it stays out.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:52px">
+        <p class="eyebrow" style="margin-bottom:16px">Toolkit</p>
+        <ul class="chips">
+          <li><strong>Python</strong></li>
+          <li>pandas</li>
+          <li>NumPy</li>
+          <li>scikit-learn</li>
+          <li>cross-validation</li>
+          <li>feature engineering</li>
+          <li>class imbalance</li>
+          <li>Git &amp; GitHub</li>
+          <li>HTML / CSS</li>
+          <li>technical writing</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= REFLECTION ================= -->
+  <section id="reflection" aria-labelledby="reflection-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">03 — Reflection</p>
+        <div>
+          <h2 class="section-title" id="reflection-title">What this portfolio shows, and what it doesn't yet.</h2>
+        </div>
+      </div>
+
+      <div class="reflection">
+        <p>
+          This portfolio is a record of turning messy behavioural data into a decision I can
+          defend. Its centrepiece is Project 02, a cheater-detection pipeline for the Jade Arena
+          dataset: one Python file that reads eight relational tables, builds 736 player-level
+          features from match histories and login sessions, and blends histogram gradient boosting
+          with a random forest. What I want the site to show is judgement, not just accuracy.
+          Because only 8.65% of accounts are positive, I chose the operating point from
+          out-of-fold development scores and accepted 91% precision for 46% recall: flagging an
+          innocent player costs more than missing a guilty one. The repository keeps the reasoning
+          visible — baseline comparisons, rejected hypotheses, a measured ceiling, and a
+          deliberate refusal to exploit a rival-pair label leak that would have raised the score
+          while breaking the rules.
+        </p>
+        <p>
+          Next I will improve three things: turn the script into a tested package with continuous
+          integration and a pinned environment; publish open notebooks so a reader can re-run
+          the ideas without the course data; and rewrite each project page until it states its
+          question, decision and limitation in under a minute. I will also record what my first
+          approach got wrong, not only what worked.
+        </p>
+        <footer>200-word reflection · CISC7204 registration, December 2026</footer>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact">
+      <div>
+        <p class="eyebrow" style="margin-bottom:16px">04 — Contact</p>
+        <h2 id="contact-title">Happy to walk through any number here.</h2>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:mc66184@um.edu.mo"><span>Email</span> mc66184@um.edu.mo</a>
+        <a href="https://github.com/genius-Wup"><span>GitHub</span> @genius-Wup</a>
+        <a href="https://github.com/genius-Wup/jade-arena-cheater-detection"><span>Project</span> jade-arena-cheater-detection</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Wu Peiye · University of Macau</span>
+    <span>Hand-written HTML and CSS. No trackers, no cookie banner.</span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
